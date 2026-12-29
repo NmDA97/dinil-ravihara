@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dinil Ravihara | Photography</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Photography portfolio of Dinil Ravihara.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mrs+Saint+Delafield&family=Jost:wght@300;400&display=swap" rel="stylesheet">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css?v=202612300000">
+</head>
+<body>
+<main>
+  <section id="track" aria-label="Selected work">
+    <div id="stage">
+      <canvas id="inside" aria-hidden="true"></canvas>
+      <canvas id="dust" role="img" aria-label="Portrait of a photographer holding a camera to one eye, lit by a single lamp"></canvas>
+      <div id="intro">
+        <svg class="logo" viewBox="0 0 84 122" role="img" aria-label="DR logo"><path fill-rule="evenodd" d="M6 12H12V4H32V12H44A32 32 0 0 1 44 76H6ZM42 24A20 20 0 1 0 42 64A20 20 0 1 0 42 24ZM42 35A9 9 0 1 1 42 53A9 9 0 1 1 42 35ZM6 82H20V122H6ZM40 82H56L80 122H63Z"/></svg>
+        <h1><span class="im">I’m</span> <span class="full"><span>DINIL</span> <span>RAVIHARA</span></span></h1>
+        <p class="story">I work with light and shadow. Light leaves the sun, travels for eight minutes, and rests on a face for a moment. I keep that moment.</p>
+        <span class="hint">Scroll</span>
+        <nav><a href="#track">Work</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
+      </div>
+      <svg id="ring" aria-hidden="true"><defs><path id="circle" d="M-56.5 0A56.5 56.5 0 1 1 56.5 0A56.5 56.5 0 1 1-56.5 0"/></defs><g id="rim"><text><textPath href="#circle" startOffset="25%">LIGHT ARRIVES</textPath></text></g></svg>
+      <div id="chips"></div>
+      <div id="glow" aria-hidden="true"></div>
+      <div id="flash"></div>
+      <p id="stop" aria-hidden="true"><span>TIME</span> <span>STOPS</span></p>
+      <p id="again" aria-hidden="true">AND IT LIVES AGAIN</p>
+      <p class="sr">Light arrives. Glass bends it. I choose how much. The world, upside down. It turns, and I see it. Time stops. It is remembered. And it lives again.</p>
+    </div>
+  </section>
+
+  <section id="about">
+    <p class="statement">I’m <em>Dinil</em> <em>Ravihara</em>, a photographer. I work with light and shadow, and I wait for the quiet second just before something happens.</p>
+  </section>
+
+  <section id="instagram">
+    <div class="row"><h2>Instagram</h2><a href="https://www.instagram.com/" target="_blank" rel="noopener">@yourhandle</a></div>
+    <div class="strip" aria-hidden="true"></div>
+  </section>
+
+  <section id="contact">
+    <h2 class="hello"><span class="sr">Say hello</span><span aria-hidden="true">SAY HELL<i class="o"></i></span></h2>
+    <div class="row">
+      <a href="mailto:hello@example.com">hello@example.com</a>
+      <a href="https://www.instagram.com/" target="_blank" rel="noopener">Instagram</a>
+      <a href="#track">Back to top</a>
+    </div>
+  </section>
+</main>
+
+<div id="veil" aria-hidden="true"></div>
+<button id="home" aria-label="Dinil Ravihara, back to the start"><svg viewBox="0 0 84 122" aria-hidden="true"><path fill-rule="evenodd" d="M6 12H12V4H32V12H44A32 32 0 0 1 44 76H6ZM42 24A20 20 0 1 0 42 64A20 20 0 1 0 42 24ZM42 35A9 9 0 1 1 42 53A9 9 0 1 1 42 35ZM6 82H20V122H6ZM40 82H56L80 122H63Z"/></svg></button>
+<button id="sound" aria-pressed="false">Sound off</button>
+<div id="grain" aria-hidden="true"></div>
+
+<dialog id="view" aria-label="Photo">
+  <figure></figure>
+  <div class="bar"><p id="cap"></p><span><button data-d="-1">Previous</button><button data-d="1">Next</button><button data-d="0">Close</button></span></div>
+</dialog>
+
+<script src="https://unpkg.com/lenis@1.1.20/dist/lenis.min.js"></script>
+<script src="dust.js?v=202612300000"></script>
+<script src="main.js?v=202612300000"></script>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.170.0/build/three.module.min.js","three/addons/":"https://unpkg.com/three@0.170.0/examples/jsm/"}}</script>
+<script type="module" src="scene.js?v=202612300000"></script>
+</body>
+</html>
