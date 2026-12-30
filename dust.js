@@ -83,7 +83,7 @@ const Dust = (() => {
       if (Math.random() > (.12 + lum * 5) * edge) continue; a.push(px, py, 0, Math.random()); c.push(d[j], d[j + 1], d[j + 2], 255);
     }
     photoG = pack(a, c); upload();
-  }; img.src = 'assets/portrait.jpg?v=202612310025';
+  }; img.src = 'assets/portrait.jpg?v=202612310032';
 
   // copy the real page text, letter by letter, so the dust starts exactly where the words are
   function words(root) {
