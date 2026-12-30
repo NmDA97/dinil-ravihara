@@ -99,7 +99,7 @@ const HW = 1.9, HH = 1.35;
   const bz = rect(1.62, 1.14), bh = new THREE.Path(); bh.moveTo(-1.45, -.97); bh.lineTo(-1.45, .97); bh.lineTo(1.45, .97); bh.lineTo(1.45, -.97); bh.closePath(); bz.holes.push(bh);
   add(new THREE.ExtrudeGeometry(bz, { depth: .04, bevelEnabled: true, bevelSize: .015, bevelThickness: .015, bevelSegments: 3 }), satin, 0, HH - .02, -8).rotation.x = HALF;
 }
-const photoTex = new THREE.TextureLoader().load('assets/portrait.jpg'); photoTex.generateMipmaps = true;
+const photoTex = new THREE.TextureLoader().load('assets/portrait.jpg?v=202612310025'); photoTex.generateMipmaps = true;
 const plain = 'varying vec2 u;varying vec3 w;void main(){u=uv;vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}';
 const hash = 'float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}';
 // ground glass: the picture forms here, dim and soft, before it is ever taken
@@ -146,7 +146,7 @@ const sensorMat = new THREE.ShaderMaterial({
   uniforms: { on: { value: 0 }, glow: { value: 0 }, t: { value: 0 }, amb: { value: 0 }, say: { value: 0 }, words: { value: cellWords }, map: { value: photoTex } }, vertexShader: plain,
   fragmentShader: `varying vec2 u;varying vec3 w;uniform float on,glow,t,amb,say;uniform sampler2D map,words;${hash}
     void main(){vec2 N=vec2(96.,64.),id=floor(u*N),f=fract(u*N)-.5;float aa=clamp(fwidth(u.x)*N.x*1.2,.03,.5);float box=smoothstep(.43+aa*.5,.43-aa*.5,max(abs(f.x),abs(f.y)));
-    float k=h(id),lit=smoothstep(k-.02,k+.08,on*1.12-.05);vec2 at=(id+.5)/N,q=vec2(-.05+at.x*1.1,.33+at.y*.489);vec3 ph=texture2D(map,clamp(q,0.,1.),1.5).rgb*smoothstep(0.,.16,q.x)*smoothstep(1.,.75,q.x);ph=max(ph-.09,0.)*1.25;
+    float k=h(id),lit=smoothstep(k-.02,k+.08,on*1.12-.05);vec2 at=(id+.5)/N,q=vec2(-.05+at.x*1.1,.33+at.y*.489);vec3 ph=texture2D(map,clamp(q,0.,1.),2.8).rgb*smoothstep(0.,.16,q.x)*smoothstep(1.,.75,q.x);ph=max(ph-.09,0.)*1.25;
     float b=pow(dot(ph,vec3(.33)),1.15)*.62+.003;b*=.95+.05*sin(t*(1.+2.*h(id+3.))+k*40.);float m=mod(id.x+id.y,2.);vec3 tint=m>.5?vec3(.95,1.,.94):(mod(id.y,2.)>.5?vec3(1.,.93,.88):vec3(.9,.95,1.));
     vec3 v=normalize(cameraPosition-w);float a=v.x*2.6+v.y*1.7+u.x*1.3-u.y*.7;vec3 film=.5+.5*cos(6.283*(a+vec3(0.,.33,.67)));float sheen=pow(max(0.,1.-abs(dot(v.xy,vec2(.8,.6))-.12)*2.6),3.);
     vec3 col=vec3(.004,.005,.006)+film*(.003+.022*sheen)*amb+box*tint*lit*b*glow+box*vec3(1.,.95,.87)*texture2D(words,at).r*smoothstep(k*.8,k*.8+.2,say)*.62;gl_FragColor=vec4(col,1.);}`
@@ -208,7 +208,7 @@ let flow = null;
     for (let i = pic; i < n; i++) s.set([rnd(), rnd(), rnd(), rnd()], i * 4);
     const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.BufferAttribute(pos, 3)); q.setAttribute('s', new THREE.BufferAttribute(s, 4)); q.setAttribute('k', new THREE.BufferAttribute(kind, 1));
     flow = new THREE.Points(q, flowMat); flow.frustumCulled = false; flow.renderOrder = 7; scene.add(flow);
-  }; im.src = 'assets/portrait.jpg';
+  }; im.src = 'assets/portrait.jpg?v=202612310025';
 }
 
 /* ---- the story, written inside the camera. Light words glow; ink words are shadows cut out of the beam ---- */

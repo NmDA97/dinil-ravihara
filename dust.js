@@ -75,6 +75,7 @@ const Dust = (() => {
   const pack = (a, c) => ({ n: a.length / 4, a, c });
   const img = new Image(); img.onload = () => {
     gl.activeTexture(gl.TEXTURE0); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+    gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
     const k = document.createElement('canvas'); k.width = P.w; k.height = P.h; const g = k.getContext('2d'); g.drawImage(img, 0, 0, P.w, P.h); const d = g.getImageData(0, 0, P.w, P.h).data, a = [], c = [];
     for (let y = 0; y < P.h; y += step) for (let x = 0; x < P.w; x += step) {
       const px = x + Math.random() * step, py = y + Math.random() * step; if (Math.hypot(px - P.cx, py - P.cy) < P.ring) continue;
@@ -82,7 +83,7 @@ const Dust = (() => {
       if (Math.random() > (.12 + lum * 5) * edge) continue; a.push(px, py, 0, Math.random()); c.push(d[j], d[j + 1], d[j + 2], 255);
     }
     photoG = pack(a, c); upload();
-  }; img.src = 'assets/portrait.jpg';
+  }; img.src = 'assets/portrait.jpg?v=202612310025';
 
   // copy the real page text, letter by letter, so the dust starts exactly where the words are
   function words(root) {
