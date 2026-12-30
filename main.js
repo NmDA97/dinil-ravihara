@@ -82,6 +82,43 @@ function layout() {
 const lamp = { x: 0, y: 0, mx: 0, my: 0, seen: -1e9, on: 0 };
 addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { lamp.mx = e.clientX; lamp.my = e.clientY; lamp.seen = performance.now(); } });
 
+/* the lens can be turned by hand, like a zoom ring: one way it slides out, the other way it goes in */
+const ringEl = $('#turn'), zoom = { a: 0, v: 0, act: 0, hold: null, used: false, notch: 0, next: 3500, from: 0, last: 0 }, IN = -1.5, OUT = 3.4;
+if (!Dust) ringEl.remove();
+const angleAt = e => { const b = ringEl.getBoundingClientRect(); return Math.atan2(e.clientY - b.top - b.height / 2, e.clientX - b.left - b.width / 2); };
+const twist = d => { const past = zoom.a > OUT ? zoom.a - OUT : zoom.a < IN ? IN - zoom.a : 0; zoom.a += d / (1 + past * 9); }; // stiff at both ends
+ringEl.addEventListener('pointerdown', e => { if (e.button) return; e.preventDefault(); ringEl.blur(); ringEl.setPointerCapture(e.pointerId); zoom.hold = { id: e.pointerId, at: angleAt(e), moved: 0, touch: e.pointerType !== 'mouse' }; zoom.v = 0; zoom.used = true; zoom.from = 0; ringEl.classList.add('held'); });
+ringEl.addEventListener('pointermove', e => {
+  const h = zoom.hold; if (!h || h.id !== e.pointerId) return; const n = angleAt(e), b = ringEl.getBoundingClientRect(); let d = n - h.at; h.at = n; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU;
+  if (Math.hypot(e.clientX - b.left - b.width / 2, e.clientY - b.top - b.height / 2) < b.width * .07) return; // too near the middle to mean anything
+  h.moved += Math.abs(d); twist(d); zoom.v = clamp(mix(zoom.v, d, .5), -.13, .13);
+});
+const letGo = e => { const h = zoom.hold; if (!h || h.id !== e.pointerId) return; zoom.hold = null; ringEl.classList.remove('held'); if (h.moved < .03) zoom.v = zoom.a > OUT * .5 ? -.24 : .24; }; // a plain tap gives it a push
+ringEl.addEventListener('pointerup', letGo); ringEl.addEventListener('pointercancel', letGo);
+ringEl.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; if (!d) return; e.preventDefault(); zoom.used = true; zoom.a = clamp(zoom.a + d * .25, IN, OUT); });
+function tick() {
+  navigator.vibrate?.(4); if (!audio) return; const t = audio.currentTime, b = audio.createBuffer(1, audio.sampleRate * .014, audio.sampleRate), x = b.getChannelData(0); for (let i = 0; i < x.length; i++) x[i] = (Math.random() * 2 - 1) * (1 - i / x.length) ** 4;
+  const s = audio.createBufferSource(), q = audio.createBiquadFilter(), g = audio.createGain(); s.buffer = b; q.type = 'bandpass'; q.frequency.value = 3100; g.gain.value = .22; s.connect(q).connect(g).connect(audio.destination); s.start(t);
+}
+function turnLens(pull, x, y, s, now) {
+  const dt = Math.min(3, (now - zoom.last) / 16.7); zoom.last = now;
+  if (pull > 0 && zoom.hold) { zoom.hold = null; ringEl.classList.remove('held'); }
+  if (zoom.hold?.touch) { lamp.mx = x + 40 * s; lamp.my = y; lamp.seen = now; } // on a phone the light comes to the lens while it is turned
+  if (!zoom.hold) {
+    if (Math.abs(zoom.v) > .0004) { twist(zoom.v * dt); zoom.v *= .93 ** dt; }
+    if (zoom.a > OUT) zoom.a += (OUT - zoom.a) * .2; if (zoom.a < IN) zoom.a += (IN - zoom.a) * .2;
+    if (pull > 0) { zoom.v = 0; zoom.a *= .84 ** dt; if (Math.abs(zoom.a) < .002) zoom.a = 0; } // scrolling puts the lens back before the journey starts
+  }
+  let a = zoom.a; // until someone tries it, the ring gives a small twist now and then
+  if (!zoom.used && !calm && pull === 0) { if (!zoom.from && now > zoom.next) zoom.from = now; if (zoom.from) { const u = (now - zoom.from) / 1900; if (u >= 1) { zoom.from = 0; zoom.next = now + 7000; } else a = .75 * Math.sin(Math.PI * u) ** 2; } }
+  const want = pull > 0 ? 0 : zoom.hold || Math.abs(a) > .01 || ringEl.matches(':hover,:focus-visible') ? 1 : 0; zoom.act += (want - zoom.act) * .1; if (zoom.act < .002) zoom.act = 0;
+  const n = Math.floor(a / .2); if (n !== zoom.notch) { zoom.notch = n; if (zoom.used && pull === 0) tick(); }
+  const ext = a > 0 ? a / OUT : a / -IN, e = Math.max(ext, 0), d = 2 * 76 * s * (1 + .2 * ext);
+  ringEl.style.visibility = pull > .02 ? 'hidden' : 'visible'; ringEl.style.width = ringEl.style.height = d + 'px'; ringEl.style.transform = `translate(${x - 25 * e * s - d / 2}px,${y + 35 * e * s - d / 2}px)`;
+  const pc = Math.round(ext * 100); if (ringEl.pc !== pc) { ringEl.pc = pc; ringEl.setAttribute('aria-valuenow', pc); }
+  return { turn: a, ext, act: zoom.act };
+}
+
 const glowEl = $('#glow'), glow = { x: 0, y: 0, on: false }; // the same light, later, over the finished photos
 
 /* a photo arrives as one pixel and gains resolution */
@@ -129,7 +166,7 @@ function render(p, now) {
     if (!lamp.on) { lamp.x = wx; lamp.y = wy; }
     lamp.x += (wx - lamp.x) * follow; lamp.y += (wy - lamp.y) * follow; lamp.on = calm ? 1 : Math.min(1, lamp.on + .012);
     const lr = (tall ? H * .3 : H * .46) * (calm ? 1.3 : 1 + .025 * Math.sin(t * 1.7)) * mix(1, .8, drag);
-    Dust?.draw({ x: lx, y: ly, x0: lens0.x, y0: lens0.y, s, pull, lx: mix(lamp.x, lx, drag), ly: mix(lamp.y, ly, drag), lr, on: outCubic(lamp.on), t, still: calm, hole: window.Inside ? inOut(seg(p, [T.dive[0], T.dive[0] + .06])) : 0 });
+    Dust?.draw({ ...turnLens(pull, lx, ly, s, now), x: lx, y: ly, x0: lens0.x, y0: lens0.y, s, pull, lx: mix(lamp.x, lx, drag), ly: mix(lamp.y, ly, drag), lr, on: outCubic(lamp.on), t, still: calm, hole: window.Inside ? inOut(seg(p, [T.dive[0], T.dive[0] + .06])) : 0 });
   }
 
   // engraved on the front ring of the lens, the way real lenses carry their name

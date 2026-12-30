@@ -27,13 +27,35 @@ const Dust = (() => {
     return { p, u };
   };
   const solid = make('void main(){ vec2 v = vec2(gl_VertexID == 1 ? 3. : -1., gl_VertexID == 2 ? 3. : -1.); gl_Position = vec4(v, 0., 1.); }', `
-  uniform sampler2D photo, words; out vec4 o;
+  uniform sampler2D photo, words; uniform float turn, ext, act; out vec4 o;
+  // the lens can be turned by hand: the engraved ring goes round, and the barrel slides out (ext > 0) or in (ext < 0)
+  const float F = 73.; const vec2 S = vec2(736., 1104.);
+  vec3 lensAt(vec2 q, vec3 im, float px, out float cover){
+    float e = max(ext, 0.), k = 1. + .2*e + .2*min(ext, 0.); vec2 off = vec2(-25., 35.)*e, d = (q - C - off)/k; float r = length(d), a = atan(d.y, d.x), base = distance(q, C);
+    im *= 1. - .62*e*(1. - smoothstep(F*k - 4., F*k + 30., distance(q, C + off*1.12 + vec2(3., 6.)*e)));       // its shadow falls on the hand and the face
+    vec2 up = normalize(vec2(-.35, -1.));
+    if (e > .001) for (int i = 1; i <= 36; i++) {                                                            // the side of the barrel, found from the front backwards
+      float z = 1. - float(i)/36.; vec2 v = q - C - off*z; float R = F*.975*(1. + .2*e*z), dv = length(v);
+      if (dv < R) { float b = atan(v.y, v.x) - turn, li = max(dot(v/dv, up), 0.), side = max(dot(v/dv, vec2(.8, -.6)), 0.);
+        float grip = smoothstep(.16, .2, z)*(1. - smoothstep(.72, .76, z)), rib = .5 + .5*sin(b*84.);
+        vec3 m = vec3(.12,.13,.15) + vec3(.42,.43,.46)*pow(li, 3.)*.75 + vec3(.50,.40,.30)*pow(side, 4.)*.7; m *= mix(1., .35 + .95*rib, grip); m += .12*(1. - smoothstep(.0, .03, abs(z - .8)));
+        im = mix(im, m, smoothstep(R, R - px, dv)); break; } }
+    if (ext < -.001) { float th = .5 + .5*sin(base*2.6), tube = smoothstep(F - 3., F - 3. - px, base);           // drawn in: the threaded wall of the tube shows
+      vec3 w = vec3(.035,.04,.048)*(.6 + .8*th) + .16*pow(max(dot((q - C)/max(base, 1.), -up), 0.), 3.)*th; im = mix(im, w, tube); }
+    vec2 qs = C + d; float cs = cos(turn), sn = sin(turn); vec2 qr = C + vec2(cs*d.x + sn*d.y, -sn*d.x + cs*d.y);
+    vec3 still = texture(photo, qs/S).rgb, moving = textureLod(photo, qs/S, 3.4).rgb + texture(photo, qr/S).rgb - textureLod(photo, qr/S, 3.4).rgb; // light stays, engraving turns
+    vec3 f = mix(still, max(moving, 0.), smoothstep(38., 40., r)*(1. - smoothstep(62., 65., r))*smoothstep(0., .02, abs(sin(turn*.5))));
+    float b = (a - turn)/6.28318*72., near = abs(fract(b + .5) - .5)*6.28318/72.*r, big = step(abs(mod(floor(b + .5), 6.)), .5);
+    f += vec3(.62,.60,.55)*act*smoothstep(.42 + px, .42, near)*smoothstep(mix(62.5, 59.5, big), mix(63., 60., big), r)*(1. - smoothstep(66.5, 67., r));       // the distance scale
+    f *= 1. + .25*min(ext, 0.); float in_ = smoothstep(F, F - 1.2*px/k, r); if (abs(ext) < .001) in_ *= 1. - smoothstep(66., 69., r);
+    cover = max(in_, e > .001 || ext < -.001 ? smoothstep(F, F - px, base) : 0.); return mix(im, f, in_);
+  }
   void main(){
     vec2 p = vec2(gl_FragCoord.x, view.y*dpr - gl_FragCoord.y)/dpr, q = (p - lens)/s + C; float l = spot(p), far = distance(q, C);
     vec3 wall = lit(vec3(.085,.10,.125), l*1.1) * (.86 + .28*fray(p*.35)) * (1. - smoothstep(.25, .75, pull));
     float in_ = frame(q), keep = 1. - smoothstep(72., 74.5, far), r = relPhoto(q);
     float alive = max(1. - smoothstep(r - .012, r + .012, pull), keep);
-    vec3 im = texture(photo, q/vec2(736., 1104.)).rgb, col = lit(im*im*.55 + im*.5, l);
+    float cover = 0.; vec3 im = texture(photo, q/S).rgb; if (act > .001 || abs(ext) > .001) { im = lensAt(q, im, 1./(s*dpr), cover); keep = max(keep, cover); alive = max(alive, cover); } vec3 col = lit(im*im*.55 + im*.5, l);
     col += vec3(1.,.86,.66)*dot(im, vec3(.4))*smoothstep(r - .05, r, pull)*(1. - keep)*.8;              // the edge glows as it goes
     col = mix(wall, col, alive*max(in_, keep)*step(0., min(q.x, q.y)));
     vec4 w = texture(words, p/view); float rt = relText(p), aw = w.a*(1. - smoothstep(rt - .01, rt + .01, pull));
@@ -83,7 +105,7 @@ const Dust = (() => {
       if (Math.random() > (.12 + lum * 5) * edge) continue; a.push(px, py, 0, Math.random()); c.push(d[j], d[j + 1], d[j + 2], 255);
     }
     photoG = pack(a, c); upload();
-  }; img.src = 'assets/portrait.jpg?v=202612310032';
+  }; img.src = 'assets/portrait.jpg?v=202612310038';
 
   // copy the real page text, letter by letter, so the dust starts exactly where the words are
   function words(root) {
@@ -105,7 +127,7 @@ const Dust = (() => {
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
       for (const pr of q.still ? [solid] : [solid, grains]) {
         const u = pr.u; gl.useProgram(pr.p); gl.uniform2f(u.view, W, H); gl.uniform2f(u.lens, q.x, q.y); gl.uniform2f(u.lens0, q.x0, q.y0); gl.uniform2f(u.lamp, q.lx, q.ly);
-        for (const [n, v] of [['s', q.s], ['pull', q.pull], ['lampR', q.lr], ['lampOn', q.on], ['t', q.t], ['dpr', D], ['hole', q.hole], ['grain', pr === grains ? step : 0]]) if (u[n]) gl.uniform1f(u[n], v);
+        for (const [n, v] of [['s', q.s], ['pull', q.pull], ['lampR', q.lr], ['lampOn', q.on], ['t', q.t], ['dpr', D], ['hole', q.hole], ['turn', q.turn || 0], ['ext', q.ext || 0], ['act', q.act || 0], ['grain', pr === grains ? step : 0]]) if (u[n]) gl.uniform1f(u[n], v);
         if (pr === solid) { gl.uniform1i(u.photo, 0); gl.uniform1i(u.words, 1); gl.drawArrays(gl.TRIANGLES, 0, 3); } else gl.drawArrays(gl.POINTS, 0, count);
       }
     }
