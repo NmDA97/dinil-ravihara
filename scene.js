@@ -99,7 +99,7 @@ const HW = 1.9, HH = 1.35;
   const bz = rect(1.62, 1.14), bh = new THREE.Path(); bh.moveTo(-1.45, -.97); bh.lineTo(-1.45, .97); bh.lineTo(1.45, .97); bh.lineTo(1.45, -.97); bh.closePath(); bz.holes.push(bh);
   add(new THREE.ExtrudeGeometry(bz, { depth: .04, bevelEnabled: true, bevelSize: .015, bevelThickness: .015, bevelSegments: 3 }), satin, 0, HH - .02, -8).rotation.x = HALF;
 }
-const photoTex = new THREE.TextureLoader().load('assets/portrait.jpg?v=202612310038'); photoTex.generateMipmaps = true;
+const photoTex = new THREE.TextureLoader().load('assets/portrait.jpg?v=202612310048'); photoTex.generateMipmaps = true;
 const plain = 'varying vec2 u;varying vec3 w;void main(){u=uv;vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}';
 const hash = 'float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}';
 // ground glass: the picture forms here, dim and soft, before it is ever taken
@@ -208,7 +208,7 @@ let flow = null;
     for (let i = pic; i < n; i++) s.set([rnd(), rnd(), rnd(), rnd()], i * 4);
     const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.BufferAttribute(pos, 3)); q.setAttribute('s', new THREE.BufferAttribute(s, 4)); q.setAttribute('k', new THREE.BufferAttribute(kind, 1));
     flow = new THREE.Points(q, flowMat); flow.frustumCulled = false; flow.renderOrder = 7; scene.add(flow);
-  }; im.src = 'assets/portrait.jpg?v=202612310038';
+  }; im.src = 'assets/portrait.jpg?v=202612310048';
 }
 
 /* ---- the story, written inside the camera. Light words glow; ink words are shadows cut out of the beam ---- */
